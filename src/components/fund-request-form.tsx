@@ -11,7 +11,7 @@ import { MoneyInput } from '@/components/money';
 export function FundRequestForm({ entities }: { entities: { id: string; name: string }[] }) {
   const router = useRouter();
   const [form, setForm] = useState({
-    entityId: entities[0]?.id ?? '', amount: '', currency: 'USD' as 'USD' | 'CDF', purpose: '',
+    entityId: entities[0]?.id ?? '', amount: '', currency: 'USD' as 'USD' | 'CDF', purpose: '', beneficiary: '', contactPhone: '',
   });
   const save = useMutation({
     mutationFn: (submit: boolean) => api<{ id: string }>('/fund-requests', { method: 'POST', body: { ...form, submit } }),
@@ -38,6 +38,14 @@ export function FundRequestForm({ entities }: { entities: { id: string; name: st
               <option value="USD">USD</option>
               <option value="CDF">CDF</option>
             </select>
+          </Field>
+        </div>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <Field label="Bénéficiaire" hint="Facultatif : vous-même si vide">
+            <input className={inputClass} maxLength={160} value={form.beneficiary} onChange={(e) => setForm({ ...form, beneficiary: e.target.value })} />
+          </Field>
+          <Field label="Numéro de téléphone" hint="Facultatif">
+            <input type="tel" className={inputClass} maxLength={40} value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} />
           </Field>
         </div>
         <Field label="Motif détaillé" hint="10 caractères minimum">

@@ -5,7 +5,7 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
-const description = 'Trésorerie, contrôle bancaire et reporting pour SEC SARL et l’École.';
+const description = 'Trésorerie, contrôle bancaire et reporting multi-entités.';
 
 // Les images de partage (opengraph-image, twitter-image) et les icônes (icon.svg, favicon.ico, apple-icon) viennent des
 // fichiers de src/app. metadataBase rend leurs adresses absolues, ce que WhatsApp, Facebook ou Slack exigent.

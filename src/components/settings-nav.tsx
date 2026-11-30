@@ -4,6 +4,7 @@ const TABS = [
   { href: '/parametres/utilisateurs', label: 'Utilisateurs' },
   { href: '/parametres/referentiels', label: 'Catégories et départements' },
   { href: '/parametres/plafonds', label: 'Plafonds et règles' },
+  { href: '/parametres/documents', label: 'Documents' },
   { href: '/audit', label: 'Journal d’audit' },
 ];
 

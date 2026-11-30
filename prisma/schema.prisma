@@ -44,6 +44,18 @@ model Entity {
   @@index([organizationId])
 }
 
+/// Identité imprimée sur les documents d'une entité (raison sociale, adresse, logo).
+model EntityIdentity {
+  organizationId String  @default(dbgenerated("current_setting('app.org_id'::text, true)"))
+  entityId       String  @id
+  legalName      String?
+  address        String?
+  logo           Bytes?
+  logoMime       String?
+
+  @@index([organizationId])
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -389,6 +401,8 @@ model FundRequest {
   amount                 Decimal            @db.Decimal(18, 2)
   currency               Currency
   purpose                String
+  beneficiary            String? // null = le demandeur
+  contactPhone           String?
   status                 FundRequestStatus  @default(DRAFT)
   submittedAt            DateTime?
   approvalLevel          ApprovalLevel?

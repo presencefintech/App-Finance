@@ -43,6 +43,8 @@ export default async function DemandeDetail({ params }: { params: Promise<{ id: 
             <p className="font-mono text-xs text-muted">{req.reference} · {entity.name}</p>
             <h1 className="mt-1 text-xl font-semibold">Demande de fonds</h1>
             <p className="text-sm text-muted">Par {req.requesterName}</p>
+            {req.beneficiary && <p className="text-sm text-muted">Bénéficiaire : {req.beneficiary}</p>}
+            {req.contactPhone && <p className="text-sm text-muted">Téléphone : {req.contactPhone}</p>}
           </div>
           <div className="text-right">
             <Money value={req.amount} currency={req.currency} className="text-2xl font-semibold" />
@@ -50,6 +52,12 @@ export default async function DemandeDetail({ params }: { params: Promise<{ id: 
           </div>
         </div>
         <p className="mt-4 whitespace-pre-wrap text-sm">{req.purpose}</p>
+        <a
+          href={`/api/v1/fund-requests/${req.id}/slip`}
+          className="mt-4 inline-block rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-background"
+        >
+          Imprimer le bon
+        </a>
         <FundRequestActions
           id={req.id} actions={actions} entityId={req.entityId} amount={req.amount} currency={req.currency}
           reference={req.reference}
