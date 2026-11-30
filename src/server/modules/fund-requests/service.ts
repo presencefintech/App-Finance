@@ -37,6 +37,7 @@ const badState = (status: FundRequestStatus, action: string) =>
 export interface FundRequestView {
   id: string; reference: string; entityId: string; requesterId: string; requesterName: string | null;
   departmentId: string | null; amount: string; currency: 'USD' | 'CDF'; purpose: string;
+  beneficiary: string | null; contactPhone: string | null;
   status: FundRequestStatus; submittedAt: Date | null; approvalLevel: string | null;
   disbursedFromAccountId: string | null; createdAt: Date;
 }
@@ -51,6 +52,7 @@ async function toView(rows: FundRequest[]): Promise<FundRequestView[]> {
     id: r.id, reference: r.reference, entityId: r.entityId, requesterId: r.requesterId,
     requesterName: names.get(r.requesterId) ?? null, departmentId: r.departmentId,
     amount: toMoneyString(D(r.amount)), currency: r.currency, purpose: r.purpose, status: r.status,
+    beneficiary: r.beneficiary, contactPhone: r.contactPhone,
     submittedAt: r.submittedAt, approvalLevel: r.approvalLevel,
     disbursedFromAccountId: r.disbursedFromAccountId, createdAt: r.createdAt,
   }));
@@ -155,6 +157,7 @@ export async function createFundRequest(actor: CurrentUser, input: CreateFundReq
       data: {
         reference, entityId: input.entityId, requesterId: actor.id, departmentId: input.departmentId,
         amount: input.amount, currency: input.currency, purpose: input.purpose,
+        beneficiary: input.beneficiary, contactPhone: input.contactPhone,
       },
     });
     await tx.fundRequestEvent.create({
@@ -162,7 +165,7 @@ export async function createFundRequest(actor: CurrentUser, input: CreateFundReq
     });
     await writeAudit(tx, {
       actorId: actor.id, action: 'fundRequest.create', entityType: 'FundRequest', entityId: created.id,
-      after: { reference, amount: input.amount, currency: input.currency }, ip: meta.ip,
+      after: { reference, amount: input.amount, currency: input.currency, beneficiary: input.beneficiary ?? null }, ip: meta.ip,
     });
     if (input.submit) await doSubmit(tx, created, actor, meta);
     return (await toView([await tx.fundRequest.findUniqueOrThrow({ where: { id: created.id } })]))[0]!;
@@ -178,8 +181,8 @@ export async function updateFundRequest(actor: CurrentUser, id: string, input: U
     const after = await tx.fundRequest.update({ where: { id }, data: input });
     await writeAudit(tx, {
       actorId: actor.id, action: 'fundRequest.update', entityType: 'FundRequest', entityId: id,
-      before: { amount: toMoneyString(D(req.amount)), currency: req.currency, purpose: req.purpose },
-      after: { amount: toMoneyString(D(after.amount)), currency: after.currency, purpose: after.purpose }, ip: meta.ip,
+      before: { amount: toMoneyString(D(req.amount)), currency: req.currency, purpose: req.purpose, beneficiary: req.beneficiary },
+      after: { amount: toMoneyString(D(after.amount)), currency: after.currency, purpose: after.purpose, beneficiary: after.beneficiary }, ip: meta.ip,
     });
     return (await toView([after]))[0]!;
   });
