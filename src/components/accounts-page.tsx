@@ -12,6 +12,7 @@ import { getCurrentUser } from '@/server/auth';
 import { getSelectedEntities } from '@/server/entity-selection';
 import { listAccounts } from '@/server/modules/accounts/service';
 import { redirect } from 'next/navigation';
+import { CreatePanel } from '@/components/create-panel';
 
 /** Liste des caisses ou des banques, par entité (jamais fusionnées), un total par devise. */
 export async function AccountsPage({ type }: { type: AccountType }) {
@@ -26,6 +27,11 @@ export async function AccountsPage({ type }: { type: AccountType }) {
 
   return (
     <div className="grid gap-6">
+      {manageable.length > 0 && (
+        <CreatePanel label={type === 'CASH' ? 'Nouvelle caisse' : 'Nouveau compte bancaire'}>
+          <AccountForm type={type} entities={manageable} />
+        </CreatePanel>
+      )}
       <div className="grid gap-6 xl:grid-cols-2">
         {entities.map((entity) => {
           const rows = accounts.filter((a) => a.entityId === entity.id);
@@ -77,7 +83,6 @@ export async function AccountsPage({ type }: { type: AccountType }) {
           );
         })}
       </div>
-      {manageable.length > 0 && <AccountForm type={type} entities={manageable} />}
     </div>
   );
 }

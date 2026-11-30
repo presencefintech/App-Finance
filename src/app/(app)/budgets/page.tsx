@@ -11,6 +11,7 @@ import { getCurrentUser } from '@/server/auth';
 import { getSelectedEntities } from '@/server/entity-selection';
 import { listBudgets, treasuryForecast } from '@/server/modules/budgets/service';
 import { listCategories, listDepartments } from '@/server/modules/referentials/service';
+import { CreatePanel } from '@/components/create-panel';
 
 export default async function BudgetsPage() {
   const user = await getCurrentUser();
@@ -23,6 +24,15 @@ export default async function BudgetsPage() {
 
   return (
     <div className="grid gap-6">
+      {manageable.length > 0 && (
+        <CreatePanel label="Nouveau budget">
+          <BudgetForm
+            entities={manageable}
+            departments={deps.map((d) => ({ id: d.id, entityId: d.entityId, name: d.name }))}
+            categories={cats.filter((c) => c.kind === 'EXPENSE').map((c) => ({ id: c.id, entityId: c.entityId, name: c.name }))}
+          />
+        </CreatePanel>
+      )}
       <div className="grid gap-6 xl:grid-cols-2">
         {await Promise.all(
           entities.map(async (entity) => {
@@ -59,13 +69,6 @@ export default async function BudgetsPage() {
           }),
         )}
       </div>
-      {manageable.length > 0 && (
-        <BudgetForm
-          entities={manageable}
-          departments={deps.map((d) => ({ id: d.id, entityId: d.entityId, name: d.name }))}
-          categories={cats.filter((c) => c.kind === 'EXPENSE').map((c) => ({ id: c.id, entityId: c.entityId, name: c.name }))}
-        />
-      )}
     </div>
   );
 }

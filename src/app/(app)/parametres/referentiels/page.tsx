@@ -8,6 +8,7 @@ import { ReferentialsAdmin } from '@/components/referentials-admin';
 import { SettingsNav } from '@/components/settings-nav';
 import { getCurrentUser } from '@/server/auth';
 import { listEntities } from '@/server/modules/entities/service';
+import { CreatePanel } from '@/components/create-panel';
 
 export default async function ReferentielsPage() {
   const user = await getCurrentUser();
@@ -18,7 +19,11 @@ export default async function ReferentielsPage() {
   return (
     <>
       <SettingsNav current="/parametres/referentiels" />
-      {user.roles.some((r) => r.role === 'ADMIN') && <EntityCreate />}
+      {user.roles.some((r) => r.role === 'ADMIN') && (
+        <div className="mb-6">
+          <CreatePanel label="Nouvelle entité"><EntityCreate /></CreatePanel>
+        </div>
+      )}
       <ReferentialsAdmin entities={entities.map((e) => ({ id: e.id, name: e.name }))} />
     </>
   );

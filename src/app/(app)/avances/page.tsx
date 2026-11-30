@@ -13,6 +13,7 @@ import { getCurrentUser } from '@/server/auth';
 import { getSelectedEntities } from '@/server/entity-selection';
 import { listAdvances, openAdvanceTotals } from '@/server/modules/advances/service';
 import { listAllEntityNames } from '@/server/modules/entities/service';
+import { CreatePanel } from '@/components/create-panel';
 
 const STATUS = {
   OPEN: { label: 'Ouverte', tone: 'warning' },
@@ -32,6 +33,11 @@ export default async function AvancesPage() {
 
   return (
     <div className="grid gap-6">
+      {manager.length > 0 && (
+        <CreatePanel label="Nouvelle avance">
+          <AdvanceForm lenderEntities={manager} entities={allEntities} />
+        </CreatePanel>
+      )}
       <div className="grid gap-6 xl:grid-cols-2">
         {await Promise.all(
           entities.map(async (entity) => {
@@ -82,7 +88,6 @@ export default async function AvancesPage() {
           }),
         )}
       </div>
-      {manager.length > 0 && <AdvanceForm lenderEntities={manager} entities={allEntities} />}
     </div>
   );
 }
