@@ -11,6 +11,7 @@ import { D, toMoneyString } from '@/server/money';
 import { assertCan, assertEntityAccess, readableEntityIds } from '@/server/permissions';
 import { assertEvidenceProvided, linkEvidence } from '../attachments/evidence';
 import { assertPaymentMethodMatches, loadAccountFor, parseInputDate } from '../shared';
+import { assertDirectExpenseAllowed } from './direct-limit';
 
 type Tx = Prisma.TransactionClient;
 
@@ -39,6 +40,7 @@ export async function recordExpense(
     if (!dep) throw new AppError('VALIDATION_ERROR', 400, 'Département inconnu');
   }
 
+  await assertDirectExpenseAllowed(tx, { entityId: input.entityId, amount: D(input.amount), currency: input.currency });
   if (!opts.skipEvidence) await assertEvidenceProvided(tx, input);
 
   const date = parseInputDate(input.date);
