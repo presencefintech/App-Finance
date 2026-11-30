@@ -232,9 +232,10 @@ export async function getTransactionSummary(actor: CurrentUser, txId: string) {
   const tx = await prisma.financialTransaction.findUnique({ where: { id: txId }, include: { entries: true } });
   if (!tx || !accessibleEntityIds(actor).includes(tx.entityId)) throw new AppError('NOT_FOUND', 404, 'Opération introuvable');
   assertCan(actor, 'account.read', tx.entityId);
-  const accs = await prisma.account.findMany({ where: { id: { in: tx.entries.map((e) => e.accountId) } }, select: { id: true, name: true } });
+  const accs = await prisma.account.findMany({ where: { id: { in: tx.entries.map((e) => e.accountId) } }, select: { id: true, name: true, type: true } });
   const name = new Map(accs.map((a) => [a.id, a.name]));
   return {
+    hasCashSlip: !['OPENING_BALANCE', 'REVERSAL'].includes(tx.kind) && accs.some((a) => a.type === 'CASH'),
     id: tx.id, entityId: tx.entityId, reference: tx.reference, kind: tx.kind, status: tx.status, date: tx.date, description: tx.description,
     entries: tx.entries.map((e) => ({ account: name.get(e.accountId) ?? '', amount: toMoneyString(D(e.amount)), currency: e.currency })),
   };

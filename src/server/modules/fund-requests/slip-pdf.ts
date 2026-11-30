@@ -5,7 +5,7 @@ import type { SlipData } from './slip';
 
 /** Mise en page du « bon de demande de fonds » papier : noir et blanc, police à empattements, 2 bons par A4. */
 
-type Doc = InstanceType<typeof PDFDocument>;
+export type Doc = InstanceType<typeof PDFDocument>;
 
 export interface SlipHeader { name: string; address: string | null; logo: Buffer | null }
 
@@ -22,14 +22,14 @@ export function newSlipPdf(): Doc {
 }
 
 /** Réduit la police jusqu'à ce que le texte tienne sur une ligne. */
-function fitted(doc: Doc, text: string, x: number, y: number, width: number, size: number, opts: { align?: 'center' | 'left'; underline?: boolean } = {}) {
+export function fitted(doc: Doc, text: string, x: number, y: number, width: number, size: number, opts: { align?: 'center' | 'left'; underline?: boolean } = {}) {
   let s = size;
   doc.fontSize(s);
   while (s > 6 && doc.widthOfString(text) > width) doc.fontSize((s -= 0.5));
   doc.text(text, x, y, { width, align: opts.align ?? 'left', underline: opts.underline, lineBreak: false });
 }
 
-function dotted(doc: Doc, from: number, to: number, y: number) {
+export function dotted(doc: Doc, from: number, to: number, y: number) {
   if (to - from < 4) return;
   doc.moveTo(from, y).lineTo(to, y).lineWidth(0.7).dash(0.7, { space: 2.2 }).strokeColor('#000').stroke().undash();
 }
@@ -53,9 +53,9 @@ function wrap(doc: Doc, text: string, firstWidth: number, width: number): string
  * « Libellé : …valeur… » sur `rows` lignes pointillées. Le texte trop long est réduit, puis tronqué avec
  * un renvoi explicite : un motif n'est jamais coupé sans que le lecteur le sache.
  */
-function field(doc: Doc, label: string, value: string, y: number, rows: number, overflowNote = '…') {
+export function field(doc: Doc, label: string, value: string, y: number, rows: number, overflowNote = '…', font = REGULAR) {
   const gap = 19;
-  doc.font(REGULAR).fontSize(11).fillColor('#000').text(label, LEFT, y, { lineBreak: false });
+  doc.font(font).fontSize(11).fillColor('#000').text(label, LEFT, y, { lineBreak: false });
   const start = LEFT + doc.widthOfString(label) + 4;
   const firstWidth = LEFT + WIDTH - start;
 
@@ -72,7 +72,7 @@ function field(doc: Doc, label: string, value: string, y: number, rows: number, 
   for (let i = 0; i < rows; i++) {
     const x = i === 0 ? start : LEFT;
     const text = lines[i];
-    doc.font(REGULAR).fontSize(size);
+    doc.font(font).fontSize(size);
     if (text) fitted(doc, text, x + 2, y + i * gap + (11 - size), LEFT + WIDTH - x - 2, size);
     dotted(doc, x, LEFT + WIDTH, y + i * gap + 12.5);
   }
