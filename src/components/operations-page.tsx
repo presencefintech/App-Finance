@@ -17,6 +17,7 @@ import { prisma } from '@/server/db';
 import { evidenceCountsByReference } from '@/server/modules/attachments/service';
 import { listExpenses } from '@/server/modules/expenses/service';
 import { listIncomes } from '@/server/modules/incomes/service';
+import { CreatePanel } from '@/components/create-panel';
 
 /** Liste des recettes ou des dépenses, par entité (jamais fusionnées). */
 export async function OperationsPage({ kind }: { kind: 'income' | 'expense' }) {
@@ -43,6 +44,11 @@ export async function OperationsPage({ kind }: { kind: 'income' | 'expense' }) {
 
   return (
     <div className="grid gap-6">
+      {recordable.length > 0 && (
+        <CreatePanel label={kind === 'income' ? 'Nouvelle recette' : 'Nouvelle dépense'}>
+          <OperationForm kind={kind} entities={recordable} />
+        </CreatePanel>
+      )}
       {sections.map(({ entity, rows, total, breakdown, monthly, evidence }) => (
         <div key={entity.id} className="grid gap-4">
         <div className="grid gap-4 xl:grid-cols-2">
@@ -89,7 +95,6 @@ export async function OperationsPage({ kind }: { kind: 'income' | 'expense' }) {
         </Card>
         </div>
       ))}
-      {recordable.length > 0 && <OperationForm kind={kind} entities={recordable} />}
     </div>
   );
 }

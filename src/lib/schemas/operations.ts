@@ -134,3 +134,10 @@ export const evidenceThresholdSchema = z.object({
   /** Montant à partir duquel le justificatif est obligatoire ; null = justificatif facultatif. */
   minAmount: z.string().trim().regex(/^\d{1,16}(\.\d{1,2})?$/, 'Montant invalide').nullable(),
 });
+
+export const directExpenseLimitSchema = z.object({
+  entityId: id,
+  currency: z.enum(['USD', 'CDF']),
+  /** Maximum autorisé sans demande de fonds (0 = demande toujours obligatoire) ; null = aucune limite. */
+  maxAmount: z.string().trim().regex(/^\d{1,16}(\.\d{1,2})?$/, 'Montant invalide').nullable(),
+});

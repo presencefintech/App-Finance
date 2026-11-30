@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/server/auth';
 import { getSelectedEntities } from '@/server/entity-selection';
 import { listAccounts } from '@/server/modules/accounts/service';
 import { listStatements } from '@/server/modules/reconciliation/service';
+import { CreatePanel } from '@/components/create-panel';
 
 const STATUS = {
   IN_PROGRESS: { label: 'En cours', tone: 'warning' },
@@ -31,6 +32,9 @@ export default async function RapprochementsPage() {
 
   return (
     <div className="grid gap-6">
+      <CreatePanel label="Importer un relevé">
+        <StatementImport accounts={banks.filter((b) => b.isActive).map((b) => ({ id: b.id, name: `${b.name} (${b.currency})` }))} />
+      </CreatePanel>
       {allowed.map((entity) => {
         const rows = statements.filter((s) => s.entityId === entity.id);
         return (
@@ -57,7 +61,6 @@ export default async function RapprochementsPage() {
           </Card>
         );
       })}
-      <StatementImport accounts={banks.filter((b) => b.isActive).map((b) => ({ id: b.id, name: `${b.name} (${b.currency})` }))} />
     </div>
   );
 }

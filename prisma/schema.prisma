@@ -719,3 +719,15 @@ model BankColumnMapping {
 
   @@index([organizationId])
 }
+
+/// Montant maximal d'une dépense saisie sans demande de fonds, par entité et par devise. Sans ligne : aucune limite.
+model DirectExpenseLimit {
+  organizationId String   @default(dbgenerated("current_setting('app.org_id'::text, true)"))
+  id             String   @id @default(cuid())
+  entityId       String
+  currency       Currency
+  maxAmount      Decimal  @db.Decimal(18, 2)
+
+  @@unique([entityId, currency])
+  @@index([organizationId])
+}

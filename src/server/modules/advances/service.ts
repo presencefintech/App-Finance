@@ -14,6 +14,7 @@ import { assertCan, readableEntityIds } from '@/server/permissions';
 import { nextReference } from '@/server/references';
 import { getSetting } from '@/server/settings';
 import { loadAccountFor, parseInputDate } from '../shared';
+import { assertDirectExpenseAllowed } from '../expenses/direct-limit';
 
 type Tx = Prisma.TransactionClient;
 type Db = Tx | typeof prisma;
@@ -119,6 +120,8 @@ export async function openAdvanceForExpense(
 export async function createManualAdvance(actor: CurrentUser, input: CreateAdvanceInput, meta: RequestMeta) {
   return prisma.$transaction(async (tx) => {
     const lender = await loadAccountFor(tx, actor, input.lenderAccountId, 'advance.manage');
+    // Une avance saisie à la main est une dépense sans demande de l'entité bénéficiaire.
+    await assertDirectExpenseAllowed(tx, { entityId: input.borrowerEntityId, amount: D(input.amount), currency: lender.currency });
     const { advance } = await openAdvanceForExpense(tx, actor, {
       lender, borrowerEntityId: input.borrowerEntityId, amount: D(input.amount), date: parseInputDate(input.date),
       description: input.purpose, beneficiary: input.beneficiary, purpose: input.purpose, categoryId: input.categoryId,

@@ -28,6 +28,10 @@ export function OperationForm({ kind, entities }: { kind: 'income' | 'expense'; 
   const accounts = useQuery({ queryKey: ['accounts', entityId], queryFn: () => api<{ data: Account[] }>(`/accounts?entityId=${entityId}`) });
   const categories = useQuery({ queryKey: ['categories', entityId], queryFn: () => api<{ data: Category[] }>(`/categories?entityId=${entityId}`) });
   const thresholds = useQuery({ queryKey: ['evidence-thresholds', entityId], queryFn: () => api<{ data: Threshold[] }>(`/evidence-thresholds?entityId=${entityId}`) });
+  const directLimits = useQuery({
+    queryKey: ['direct-expense-limits', entityId], enabled: kind === 'expense',
+    queryFn: () => api<{ data: { currency: 'USD' | 'CDF'; maxAmount: string | null }[] }>(`/direct-expense-limits?entityId=${entityId}`),
+  });
   const account = accounts.data?.data.find((a) => a.id === form.accountId);
   const cats = categories.data?.data.filter((c) => c.isActive && c.kind === (kind === 'income' ? 'INCOME' : 'EXPENSE')) ?? [];
 
@@ -35,6 +39,9 @@ export function OperationForm({ kind, entities }: { kind: 'income' | 'expense'; 
   const dec = (v: string) => { const [i = '0', f = ''] = v.split('.'); return `${i.padStart(18, '0')}.${f.padEnd(2, '0')}`; };
   const minAmount = thresholds.data?.data.find((t) => t.currency === account?.currency)?.minAmount ?? null;
   const evidenceRequired = Boolean(minAmount && form.amount && dec(form.amount) >= dec(minAmount));
+
+  const maxDirect = directLimits.data?.data.find((t) => t.currency === account?.currency)?.maxAmount ?? null;
+  const requestRequired = Boolean(maxDirect && form.amount && dec(form.amount) > dec(maxDirect));
 
   const save = useMutation({
     mutationFn: () =>
@@ -110,8 +117,13 @@ export function OperationForm({ kind, entities }: { kind: 'income' | 'expense'; 
               />
             )}
           </div>
+          {requestRequired && (
+            <p className="mb-3 text-sm text-danger">
+              Au-delà de {formatMoney(maxDirect!, account!.currency)}, une demande de fonds approuvée est obligatoire.
+            </p>
+          )}
           <ErrorText>{save.error?.message}</ErrorText>
-          <Button type="submit" disabled={save.isPending || !account || (evidenceRequired && files.length === 0)}>Enregistrer</Button>
+          <Button type="submit" disabled={save.isPending || !account || requestRequired || (evidenceRequired && files.length === 0)}>Enregistrer</Button>
         </div>
       </form>
     </Card>

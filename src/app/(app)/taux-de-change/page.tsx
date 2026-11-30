@@ -9,6 +9,7 @@ import { rateHistory } from '@/server/modules/stats/service';
 import { formatDate } from '@/lib/format';
 import { getCurrentUser } from '@/server/auth';
 import { listRates } from '@/server/modules/fx/service';
+import { CreatePanel } from '@/components/create-panel';
 
 export default async function TauxPage() {
   const user = await getCurrentUser();
@@ -20,6 +21,11 @@ export default async function TauxPage() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
+      {canManage && (
+        <div className="xl:col-span-2">
+          <CreatePanel label="Nouveau taux"><RateForm /></CreatePanel>
+        </div>
+      )}
       <ChartCard className="xl:col-span-2" title="Évolution du taux USD → CDF" subtitle="1 USD en francs congolais · dernière valeur de chaque jour"
         table={{ columns: ['Date', 'Taux'], rows: history.slice(-12).map((h) => [formatDate(h.date), h.rate]) }}>
         {history.length < 2 ? <EmptyChart message="Saisissez au moins deux taux pour voir l’évolution." /> : (
@@ -45,7 +51,6 @@ export default async function TauxPage() {
           </tbody>
         </table>
       </Card>
-      {canManage && <RateForm />}
     </div>
   );
 }

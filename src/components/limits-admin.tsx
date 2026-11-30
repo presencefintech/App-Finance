@@ -11,6 +11,7 @@ import { formatMoney } from '@/lib/money';
 
 interface Limit { entityId: string; role: 'CONTROLLER' | 'DIRECTOR'; currency: 'USD' | 'CDF'; maxAmount: string | null; isDefault: boolean }
 interface Threshold { entityId: string; currency: 'USD' | 'CDF'; minAmount: string | null }
+interface DirectLimit { entityId: string; currency: 'USD' | 'CDF'; maxAmount: string | null }
 interface Setting { key: string; value: string; default: string }
 
 const SETTING_LABELS: Record<string, string> = {
@@ -37,6 +38,13 @@ export function LimitsAdmin({ entities }: { entities: { id: string; name: string
     mutationFn: (v: { currency: 'USD' | 'CDF'; minAmount: string | null }) =>
       withStepUp(() => api('/evidence-thresholds', { method: 'PUT', body: { entityId, ...v } })),
     onSuccess: () => { setThr({}); qc.invalidateQueries({ queryKey: ['evidence-thresholds'] }); },
+  });
+  const [direct, setDirect] = useState<Record<string, string>>({});
+  const directLimits = useQuery({ queryKey: ['direct-expense-limits', entityId], queryFn: () => api<{ data: DirectLimit[] }>(`/direct-expense-limits?entityId=${entityId}`) });
+  const saveDirect = useMutation({
+    mutationFn: (v: { currency: 'USD' | 'CDF'; maxAmount: string | null }) =>
+      withStepUp(() => api('/direct-expense-limits', { method: 'PUT', body: { entityId, ...v } })),
+    onSuccess: () => { setDirect({}); qc.invalidateQueries({ queryKey: ['direct-expense-limits'] }); },
   });
   const saveSetting = useMutation({
     mutationFn: (v: { key: string; value: string }) => withStepUp(() => api('/settings/app', { method: 'PUT', body: v })),
@@ -78,6 +86,35 @@ export function LimitsAdmin({ entities }: { entities: { id: string; name: string
         </table>
         <p className="mt-3 text-xs text-muted">Modifier un plafond demande une confirmation par code 2FA et est tracé dans le journal d’audit.</p>
         <ErrorText>{saveLimit.error?.message}</ErrorText>
+      </Card>
+
+      <Card>
+        <CardTitle>Dépenses sans demande de fonds</CardTitle>
+        <p className="mb-3 text-sm text-muted">
+          Montant maximal qu’on peut dépenser sans demande de fonds approuvée, pour l’entité « {entities.find((e) => e.id === entityId)?.name} »
+          (dépense, sortie de caisse ou avance saisie à la main). À 0, toute dépense exige une demande. Les frais bancaires et les
+          transferts ne sont pas concernés.
+        </p>
+        <table className="w-full max-w-2xl text-sm">
+          <thead className="text-left text-xs text-muted"><tr><th className="pb-2">Devise</th><th>Maximum actuel</th><th /></tr></thead>
+          <tbody className="divide-y divide-border">
+            {directLimits.data?.data.map((t) => (
+              <tr key={t.currency}>
+                <td className="py-2">{t.currency}</td>
+                <td>{t.maxAmount ? formatMoney(t.maxAmount, t.currency) : 'Aucune limite'}</td>
+                <td className="py-2 text-right">
+                  <input
+                    className={`${inputClass} mr-2 inline-block w-32`} placeholder="Nouveau maximum" inputMode="decimal"
+                    value={direct[t.currency] ?? ''} onChange={(e) => setDirect({ ...direct, [t.currency]: e.target.value.replace(',', '.') })}
+                  />
+                  <Button variant="ghost" disabled={!direct[t.currency] || saveDirect.isPending} onClick={() => saveDirect.mutate({ currency: t.currency, maxAmount: direct[t.currency]! })}>Enregistrer</Button>
+                  {t.maxAmount && <Button variant="ghost" disabled={saveDirect.isPending} onClick={() => saveDirect.mutate({ currency: t.currency, maxAmount: null })}>Retirer</Button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ErrorText>{saveDirect.error?.message}</ErrorText>
       </Card>
 
       <Card>
